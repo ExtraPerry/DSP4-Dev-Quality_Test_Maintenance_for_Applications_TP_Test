@@ -19,3 +19,4 @@ describe('simplifyDebts', () => {
 
     expect(settlements).toEqual([]);
   });
+});
