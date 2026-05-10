@@ -10,8 +10,17 @@
 import type { Balances, Settlement } from './types';
 
 export function simplifyDebts(balances: Balances): Settlement[] {
-  if (Object.keys(balances).length <= 0) {
-    return [];
+  const settlements: Settlement[] = [];
+  const entries = Object.entries(balances);
+
+  const creditors = entries.filter(([, balance]) => balance > 0);
+  const debtors = entries.filter(([, balance]) => balance < 0);
+
+  if (creditors.length === 1 && debtors.length === 1) {
+    const [creditorId, creditorBalance] = creditors[0];
+    const [debtorId] = debtors[0];
+    settlements.push({ from: debtorId, to: creditorId, amount: creditorBalance });
   }
-  throw new Error('Not implemented — voir SUJET.md exercice 2');
+
+  return settlements;
 }
