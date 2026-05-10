@@ -10,5 +10,8 @@
 import type { Balances, Settlement } from './types';
 
 export function simplifyDebts(balances: Balances): Settlement[] {
+  if (Object.keys(balances).length <= 0) {
+    return [];
+  }
   throw new Error('Not implemented — voir SUJET.md exercice 2');
 }
