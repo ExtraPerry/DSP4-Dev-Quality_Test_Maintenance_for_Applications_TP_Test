@@ -13,4 +13,9 @@ describe('simplifyDebts', () => {
 
     expect(settlements).toEqual([{ from: 'b', to: 'a', amount: 10 }]);
   });
-});
+
+  it('should return no settlements when all balances are zero', () => {
+    const settlements = simplifyDebts({ a: 0, b: 0, c: 0 });
+
+    expect(settlements).toEqual([]);
+  });
