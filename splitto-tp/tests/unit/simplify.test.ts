@@ -47,4 +47,27 @@ describe('simplifyDebts', () => {
     expect(settlements).toContainEqual({ from: 'd', to: 'a', amount: 5 });
     expect(settlements).toContainEqual({ from: 'd', to: 'b', amount: 10 });
   });
+
+  it('should round settlement amounts to 2 decimal places to avoid floating point dust', () => {
+    const settlements = simplifyDebts({ a: 33.34, b: -16.67, c: -16.67 });
+
+    expect(settlements).toHaveLength(2);
+
+    for (const settlement of settlements) {
+      const decimalPlaces = settlement.amount.toString().split('.')[1]?.length ?? 0;
+      expect(decimalPlaces).toBeLessThanOrEqual(2);
+    }
+
+    expect(settlements).toContainEqual({ from: 'b', to: 'a', amount: 16.67 });
+    expect(settlements).toContainEqual({ from: 'c', to: 'a', amount: 16.67 });
+  });
+
+  it('should produce exact rounded amounts when floating point subtraction causes drift', () => {
+    const settlements = simplifyDebts({ a: 10.1, b: -3.3, c: -3.4, d: -3.4 });
+
+    expect(settlements).toHaveLength(3);
+    expect(settlements).toContainEqual({ from: 'c', to: 'a', amount: 3.4 });
+    expect(settlements).toContainEqual({ from: 'd', to: 'a', amount: 3.4 });
+    expect(settlements).toContainEqual({ from: 'b', to: 'a', amount: 3.3 });
+  });
 });
