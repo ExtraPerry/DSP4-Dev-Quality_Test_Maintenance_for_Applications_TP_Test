@@ -34,4 +34,17 @@ describe('simplifyDebts', () => {
     expect(settlements).toContainEqual({ from: 'b', to: 'a', amount: 20 });
     expect(settlements).toContainEqual({ from: 'c', to: 'a', amount: 10 });
   });
+
+  it('should produce 3 settlements for multiple creditors and debtors', () => {
+    const settlements = simplifyDebts({ a: 20, b: 10, c: -15, d: -15 });
+
+    expect(settlements).toHaveLength(3);
+
+    const totalTransferred = settlements.reduce((sum, s) => sum + s.amount, 0);
+    expect(totalTransferred).toBeCloseTo(30);
+
+    expect(settlements).toContainEqual({ from: 'c', to: 'a', amount: 15 });
+    expect(settlements).toContainEqual({ from: 'd', to: 'a', amount: 5 });
+    expect(settlements).toContainEqual({ from: 'd', to: 'b', amount: 10 });
+  });
 });
