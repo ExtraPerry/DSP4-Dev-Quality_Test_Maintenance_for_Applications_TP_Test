@@ -26,4 +26,12 @@ describe('simplifyDebts', () => {
     expect(settlements).toHaveLength(1);
     expect(settlements).toEqual([{ from: 'c', to: 'a', amount: 10 }]);
   });
+
+  it('should produce 2 settlements for 4 people with one creditor and two debtors', () => {
+    const settlements = simplifyDebts({ a: 30, b: -20, c: -10, d: 0 });
+
+    expect(settlements).toHaveLength(2);
+    expect(settlements).toContainEqual({ from: 'b', to: 'a', amount: 20 });
+    expect(settlements).toContainEqual({ from: 'c', to: 'a', amount: 10 });
+  });
 });
