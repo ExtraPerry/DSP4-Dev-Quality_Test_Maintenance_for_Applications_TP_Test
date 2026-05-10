@@ -9,17 +9,52 @@
 
 import type { Balances, Settlement } from './types';
 
+type BalanceEntry = { memberId: string; amount: number };
+
+function separateCreditorsAndDebtors(balances: Balances): {
+  creditors: BalanceEntry[];
+  debtors: BalanceEntry[];
+} {
+  const creditors: BalanceEntry[] = [];
+  const debtors: BalanceEntry[] = [];
+
+  for (const [memberId, amount] of Object.entries(balances)) {
+    if (amount > 0) {
+      creditors.push({ memberId, amount });
+    } else if (amount < 0) {
+      debtors.push({ memberId, amount: -amount });
+    }
+  }
+
+  creditors.sort((a, b) => b.amount - a.amount);
+  debtors.sort((a, b) => b.amount - a.amount);
+
+  return { creditors, debtors };
+}
+
 export function simplifyDebts(balances: Balances): Settlement[] {
   const settlements: Settlement[] = [];
-  const entries = Object.entries(balances);
+  const { creditors, debtors } = separateCreditorsAndDebtors(balances);
 
-  const creditors = entries.filter(([, balance]) => balance > 0);
-  const debtors = entries.filter(([, balance]) => balance < 0);
+  let creditorIndex = 0;
+  let debtorIndex = 0;
 
-  if (creditors.length === 1 && debtors.length === 1) {
-    const [creditorId, creditorBalance] = creditors[0];
-    const [debtorId] = debtors[0];
-    settlements.push({ from: debtorId, to: creditorId, amount: creditorBalance });
+  while (creditorIndex < creditors.length && debtorIndex < debtors.length) {
+    const creditor = creditors[creditorIndex];
+    const debtor = debtors[debtorIndex];
+    const transferAmount = Math.min(creditor.amount, debtor.amount);
+
+    settlements.push({
+      from: debtor.memberId,
+      to: creditor.memberId,
+      amount: transferAmount,
+    });
+
+    creditor.amount -= transferAmount;
+    debtor.amount -= transferAmount;
+
+    if (creditor.amount === 0) creditorIndex++;
+    if (debtor.amount === 0) debtorIndex++;
   }
 
   return settlements;
