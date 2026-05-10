@@ -7,4 +7,10 @@ describe('simplifyDebts', () => {
 
     expect(settlements).toEqual([]);
   });
+
+  it('should return one settlement for 2 people with opposite balances', () => {
+    const settlements = simplifyDebts({ a: 10, b: -10 });
+
+    expect(settlements).toEqual([{ from: 'b', to: 'a', amount: 10 }]);
+  });
 });
