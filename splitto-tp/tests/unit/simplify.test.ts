@@ -19,4 +19,11 @@ describe('simplifyDebts', () => {
 
     expect(settlements).toEqual([]);
   });
+  
+  it('should produce 1 settlement for 3 people triangle, skipping the zero-balance member', () => {
+    const settlements = simplifyDebts({ a: 10, b: 0, c: -10 });
+
+    expect(settlements).toHaveLength(1);
+    expect(settlements).toEqual([{ from: 'c', to: 'a', amount: 10 }]);
+  });
 });
