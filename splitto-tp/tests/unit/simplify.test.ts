@@ -70,4 +70,36 @@ describe('simplifyDebts', () => {
     expect(settlements).toContainEqual({ from: 'd', to: 'a', amount: 3.4 });
     expect(settlements).toContainEqual({ from: 'b', to: 'a', amount: 3.3 });
   });
+
+  it('should produce correct settlements when descending sort order determines pairing', () => {
+    // Keys are in ascending insertion order, but the algorithm must sort descending
+    // to produce the correct 5-settlement pairing (ascending order gives only 4)
+    const settlements = simplifyDebts({ c: 5, b: 15, a: 25, d: -10, e: -15, f: -20 });
+
+    expect(settlements).toHaveLength(5);
+    expect(settlements).toContainEqual({ from: 'f', to: 'a', amount: 20 });
+    expect(settlements).toContainEqual({ from: 'e', to: 'a', amount: 5 });
+    expect(settlements).toContainEqual({ from: 'e', to: 'b', amount: 10 });
+    expect(settlements).toContainEqual({ from: 'd', to: 'b', amount: 5 });
+    expect(settlements).toContainEqual({ from: 'd', to: 'c', amount: 5 });
+  });
+
+  it('should terminate cleanly when rounding dust leaves creditor residue after debtors are exhausted', () => {
+    // 100/3 and 50/3 produce repeating decimals that create rounding asymmetry:
+    // after processing, one creditor retains 0.01 dust while debtors are fully settled
+    const settlements = simplifyDebts({ a: 100/3, b: -50/3, c: -50/3 });
+
+    expect(settlements).toHaveLength(2);
+    expect(settlements).toContainEqual({ from: 'b', to: 'a', amount: 16.67 });
+    expect(settlements).toContainEqual({ from: 'c', to: 'a', amount: 16.66 });
+  });
+
+  it('should terminate cleanly when rounding dust leaves debtor residue after creditors are exhausted', () => {
+    // Mirror case: after processing, one debtor retains 0.01 dust while creditors are fully settled
+    const settlements = simplifyDebts({ a: 50/3, b: 50/3, c: -100/3 });
+
+    expect(settlements).toHaveLength(2);
+    expect(settlements).toContainEqual({ from: 'c', to: 'a', amount: 16.67 });
+    expect(settlements).toContainEqual({ from: 'c', to: 'b', amount: 16.66 });
+  });
 });

@@ -281,5 +281,64 @@ describe("computeBalances", () => {
 
       expect(balances).toEqual({ merp: 0, perry: 0, extra: 0 });
     });
+
+    it("should initialize and track balance for a payer who is not a group member", () => {
+      const merp = createMember({ id: "merp" });
+      const perry = createMember({ id: "perry" });
+      const group = createGroup([merp, perry]);
+
+      const expense = createExpense({
+        amount: 60,
+        paidBy: "outsider",
+        split: { mode: "equal", beneficiaries: ["merp", "perry"] },
+      });
+
+      const balances = computeBalances(group, [expense]);
+
+      expect(balances.outsider).toBeCloseTo(60);
+      expect(balances.merp).toBeCloseTo(-30);
+      expect(balances.perry).toBeCloseTo(-30);
+      expect(sumOfBalances(balances)).toBeCloseTo(0);
+    });
+
+    it("should initialize and track balance for a non-group beneficiary in weighted split", () => {
+      const merp = createMember({ id: "merp" });
+      const group = createGroup([merp]);
+
+      const expense = createExpense({
+        amount: 100,
+        paidBy: "merp",
+        split: {
+          mode: "weighted",
+          weights: { merp: 1, outsider: 1 },
+        },
+      });
+
+      const balances = computeBalances(group, [expense]);
+
+      expect(balances.merp).toBeCloseTo(50);
+      expect(balances.outsider).toBeCloseTo(-50);
+      expect(sumOfBalances(balances)).toBeCloseTo(0);
+    });
+
+    it("should initialize and track balance for a non-group beneficiary in percentage split", () => {
+      const merp = createMember({ id: "merp" });
+      const group = createGroup([merp]);
+
+      const expense = createExpense({
+        amount: 200,
+        paidBy: "merp",
+        split: {
+          mode: "percentage",
+          percentages: { merp: 60, outsider: 40 },
+        },
+      });
+
+      const balances = computeBalances(group, [expense]);
+
+      expect(balances.merp).toBeCloseTo(80);
+      expect(balances.outsider).toBeCloseTo(-80);
+      expect(sumOfBalances(balances)).toBeCloseTo(0);
+    });
   });
 });
