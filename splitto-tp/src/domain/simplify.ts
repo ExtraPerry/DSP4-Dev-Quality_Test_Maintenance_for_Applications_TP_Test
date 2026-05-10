@@ -11,6 +11,10 @@ import type { Balances, Settlement } from './types';
 
 type BalanceEntry = { memberId: string; amount: number };
 
+function roundToCents(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
 function separateCreditorsAndDebtors(balances: Balances): {
   creditors: BalanceEntry[];
   debtors: BalanceEntry[];
@@ -42,7 +46,7 @@ export function simplifyDebts(balances: Balances): Settlement[] {
   while (creditorIndex < creditors.length && debtorIndex < debtors.length) {
     const creditor = creditors[creditorIndex];
     const debtor = debtors[debtorIndex];
-    const transferAmount = Math.min(creditor.amount, debtor.amount);
+    const transferAmount = roundToCents(Math.min(creditor.amount, debtor.amount));
 
     settlements.push({
       from: debtor.memberId,
@@ -50,8 +54,8 @@ export function simplifyDebts(balances: Balances): Settlement[] {
       amount: transferAmount,
     });
 
-    creditor.amount -= transferAmount;
-    debtor.amount -= transferAmount;
+    creditor.amount = roundToCents(creditor.amount - transferAmount);
+    debtor.amount = roundToCents(debtor.amount - transferAmount);
 
     if (creditor.amount === 0) creditorIndex++;
     if (debtor.amount === 0) debtorIndex++;
